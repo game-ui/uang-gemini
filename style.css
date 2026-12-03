@@ -1,0 +1,22 @@
+:root {
+--m3-surface: #F7FAF7;
+--m3-surface-container: #EDF3EE;
+--m3-primary: #1B6D43;
+--m3-on-primary: #FFFFFF;
+--m3-primary-container: #A6F5C0;
+--m3-on-primary-container: #00210F;
+--m3-secondary-container: #D5E8D9;
+--m3-outline: #717972;
+--m3-text: #181D19;
+--m3-text-muted: #414942;
+}
+[data-theme="ocean"] {
+--m3-surface: #F6FAFE; --m3-surface-container: #EBF2F9; --m3-primary: #006494; --m3-primary-container: #CBE6FF; --m3-on-primary-container: #001E30;
+}
+.dark {
+--m3-surface: #101511; --m3-surface-container: #1C211D; --m3-primary: #8BD8A5; --m3-on-primary: #00391E; --m3-primary-container: #00522E; --m3-on-primary-container: #A6F5C0; --m3-text: #E0E4DF; --m3-text-muted: #C1C9C0;
+}
+body { background-color: var(--m3-surface); color: var(--m3-text); }
+.page-view { display: none; }
+.page-view.active { display: block; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
