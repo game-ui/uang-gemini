@@ -1,0 +1,149 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mind Money</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans antialiased pb-24">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-m3-surface/90 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b border-m3-outline/10">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center font-bold">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight leading-none">Mind Money</h1>
+                <span class="text-[11px] text-m3-textMuted font-medium">Offline Mode</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button onclick="cycleThemeColor()" class="p-2.5 rounded-full bg-m3-surfaceContainer text-m3-text"><i data-lucide="palette" class="w-5 h-5"></i></button>
+            <button onclick="toggleDarkMode()" class="p-2.5 rounded-full bg-m3-surfaceContainer text-m3-text"><i data-lucide="moon" id="dark-icon" class="w-5 h-5"></i></button>
+        </div>
+    </header>
+
+    <!-- Konten Tab -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+        <!-- Beranda -->
+        <section id="view-home" class="page-view active space-y-5">
+            <div class="p-5 rounded-3xl bg-m3-primaryContainer text-m3-onPrimaryContainer shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider opacity-80">Total Kekayaan</p>
+                <h2 id="total-balance" class="text-3xl font-bold mt-1 tracking-tight">Rp 0</h2>
+                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-m3-onPrimaryContainer/10">
+                    <div><p class="text-[11px] opacity-75">Pemasukan</p><p id="summary-income" class="text-sm font-bold">Rp 0</p></div>
+                    <div><p class="text-[11px] opacity-75">Pengeluaran</p><p id="summary-expense" class="text-sm font-bold">Rp 0</p></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold">Dompet</h3>
+                    <div class="flex gap-2">
+                        <button onclick="openTransferModal()" class="px-3 py-1.5 rounded-full bg-m3-secondaryContainer text-xs font-semibold">Transfer</button>
+                        <button onclick="openWalletModal()" class="px-3 py-1.5 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold">+ Dompet</button>
+                    </div>
+                </div>
+                <div id="wallets-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold">Transaksi Terbaru</h3>
+                    <button onclick="switchTab('history')" class="text-xs font-semibold text-m3-primary">Lihat Semua</button>
+                </div>
+                <div id="recent-transactions" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- Riwayat -->
+        <section id="view-history" class="page-view space-y-4">
+            <div class="flex justify-between items-center"><h2 class="text-xl font-bold">Riwayat</h2><button onclick="resetFilters()" class="text-xs text-m3-primary bg-m3-surfaceContainer px-3 py-1.5 rounded-full">Reset</button></div>
+            <div class="p-4 rounded-3xl bg-m3-surfaceContainer space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-[10px] text-m3-textMuted">Dari</label><input type="date" id="filter-start-date" onchange="renderHistory()" class="w-full p-2 rounded-xl bg-m3-surface text-xs"></div>
+                    <div><label class="text-[10px] text-m3-textMuted">Sampai</label><input type="date" id="filter-end-date" onchange="renderHistory()" class="w-full p-2 rounded-xl bg-m3-surface text-xs"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-[10px] text-m3-textMuted">Dompet</label><select id="filter-wallet" onchange="renderHistory()" class="w-full p-2 rounded-xl bg-m3-surface text-xs"><option value="all">Semua</option></select></div>
+                    <div><label class="text-[10px] text-m3-textMuted">Tipe</label><select id="filter-type" onchange="renderHistory()" class="w-full p-2 rounded-xl bg-m3-surface text-xs"><option value="all">Semua</option><option value="income">Masuk</option><option value="expense">Keluar</option></select></div>
+                </div>
+            </div>
+            <div id="full-transactions-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Statistik -->
+        <section id="view-stats" class="page-view space-y-4">
+            <h2 class="text-xl font-bold">Statistik & PDF</h2>
+            <div class="p-4 rounded-3xl bg-m3-surfaceContainer space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="stats-start-date" onchange="renderStats()" class="p-2 rounded-xl bg-m3-surface text-xs">
+                    <input type="date" id="stats-end-date" onchange="renderStats()" class="p-2 rounded-xl bg-m3-surface text-xs">
+                </div>
+                <button onclick="exportToPDF()" class="w-full py-3 rounded-2xl bg-m3-primary text-m3-onPrimary font-bold text-xs">Download PDF</button>
+            </div>
+            <div class="p-4 rounded-3xl bg-m3-surfaceContainer h-56 flex items-center justify-center">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Setelan -->
+        <section id="view-settings" class="page-view space-y-4">
+            <h2 class="text-xl font-bold">Pengaturan</h2>
+            <div class="p-4 rounded-3xl bg-m3-surfaceContainer space-y-3">
+                <label class="text-xs font-bold">Mata Uang</label>
+                <select id="setting-currency" onchange="changeCurrency(this.value)" class="w-full p-2 rounded-xl bg-m3-surface text-xs"><option value="IDR">IDR (Rp)</option><option value="USD">USD ($)</option></select>
+                <button onclick="backupData()" class="w-full py-2.5 rounded-xl bg-m3-primary text-m3-onPrimary text-xs font-bold">Backup Data JSON</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigasi Bawah -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-m3-surfaceContainer border-t border-m3-outline/10 px-2 py-1">
+        <div class="max-w-lg mx-auto grid grid-cols-4 gap-1 text-center">
+            <button onclick="switchTab('home')" id="nav-home" class="py-2"><i data-lucide="home" class="w-5 h-5 mx-auto"></i><span class="text-[10px]">Beranda</span></button>
+            <button onclick="switchTab('history')" id="nav-history" class="py-2 text-m3-textMuted"><i data-lucide="receipt-text" class="w-5 h-5 mx-auto"></i><span class="text-[10px]">Riwayat</span></button>
+            <button onclick="switchTab('stats')" id="nav-stats" class="py-2 text-m3-textMuted"><i data-lucide="pie-chart" class="w-5 h-5 mx-auto"></i><span class="text-[10px]">Statistik</span></button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="py-2 text-m3-textMuted"><i data-lucide="settings" class="w-5 h-5 mx-auto"></i><span class="text-[10px]">Setelan</span></button>
+        </div>
+    </nav>
+
+    <!-- FAB Tambah -->
+    <button onclick="openTransactionModal()" class="fixed bottom-20 right-4 z-30 w-14 h-14 rounded-2xl bg-m3-primary text-m3-onPrimary shadow-lg flex items-center justify-center"><i data-lucide="plus" class="w-7 h-7"></i></button>
+
+    <!-- Modal Transaksi -->
+    <div id="modal-transaction" class="fixed inset-x-0 bottom-0 z-50 bg-m3-surface rounded-t-3xl p-5 translate-y-full transition-transform">
+        <h3 class="text-base font-bold mb-3">Catat Transaksi</h3>
+        <form onsubmit="saveTransaction(event)" class="space-y-3">
+            <select id="tx-type" onchange="setTxType(this.value)" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select>
+            <input type="number" id="tx-amount" required placeholder="Nominal" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-sm font-bold">
+            <select id="tx-wallet" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs"></select>
+            <input type="date" id="tx-date" required class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs">
+            <input type="text" id="tx-note" placeholder="Catatan" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs">
+            <div class="flex gap-2"><button type="button" onclick="closeModals()" class="flex-1 py-2 rounded-xl bg-m3-surfaceContainer text-xs">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-m3-primary text-m3-onPrimary text-xs font-bold">Simpan</button></div>
+        </form>
+    </div>
+
+    <!-- Modal Dompet -->
+    <div id="modal-wallet" class="fixed inset-x-0 bottom-0 z-50 bg-m3-surface rounded-t-3xl p-5 translate-y-full transition-transform">
+        <h3 class="text-base font-bold mb-3">Tambah Dompet</h3>
+        <form onsubmit="saveWallet(event)" class="space-y-3">
+            <input type="text" id="wallet-name" required placeholder="Nama Dompet (BCA, Tunai)" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs">
+            <input type="number" id="wallet-balance" required value="0" placeholder="Saldo Awal" class="w-full p-2.5 rounded-xl bg-m3-surfaceContainer text-xs">
+            <div class="flex gap-2"><button type="button" onclick="closeModals()" class="flex-1 py-2 rounded-xl bg-m3-surfaceContainer text-xs">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-m3-primary text-m3-onPrimary text-xs font-bold">Buat</button></div>
+        </form>
+    </div>
+
+    <!-- Script Utama -->
+    <script src="script.js"></script>
+</body>
+</html>
+```
